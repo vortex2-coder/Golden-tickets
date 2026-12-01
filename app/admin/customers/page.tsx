@@ -1,0 +1,9 @@
+"use client";
+import Link from "next/link";
+import {useCallback,useEffect,useState} from "react";
+import PageTitle from "@/components/PageTitle";
+import {createClient} from "@/lib/supabase/client";
+type Row={id:string;email:string;phone:string|null;created_at:string};
+export default function Customers(){const [rows,setRows]=useState<Row[]>([]);const [q,setQ]=useState("");const [error,setError]=useState("");const load=useCallback(async()=>{try{const {data,error}=await createClient().from("gr_customer_directory").select("id,email,phone,created_at").order("created_at",{ascending:false}).limit(500);if(error)throw new Error(error.message);setError("");setRows(data||[]);}catch(caught){setError(caught instanceof Error?caught.message:"Unable to load customer records.");setRows([]);}},[]);useEffect(()=>{void load()},[load]);
+ const list=rows.filter(r=>`${r.email} ${r.phone||""}`.toLowerCase().includes(q.toLowerCase()));
+ return <><PageTitle title="Customers" description="Read-only customer directory derived from existing order records."/><input className="field max-w-md mb-4" placeholder="Search email or phone" value={q} onChange={e=>setQ(e.target.value)}/>{error&&<p role="alert" className="text-red-400 text-sm">{error}</p>}<div className="panel overflow-x-auto"><table><thead><tr><th>Email</th><th>Phone</th><th>First order</th><th>Purchase history</th></tr></thead><tbody>{list.length?list.map(r=><tr key={r.id}><td>{r.email}</td><td>{r.phone||"—"}</td><td>{new Date(r.created_at).toLocaleDateString()}</td><td><Link className="text-gold underline" href={`/admin/customers/${encodeURIComponent(r.id)}/history`}>View history</Link></td></tr>):<tr><td colSpan={4} className="muted">No customer records found.</td></tr>}</tbody></table></div><p className="muted text-xs mt-3">Showing up to 500 customer keys derived from existing order email addresses. Names are not available in the canonical orders schema.</p></>}

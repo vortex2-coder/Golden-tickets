@@ -21,7 +21,8 @@ test('events is the primary landing navigation item', async () => {
   const home = await file('app/page.tsx');
   assert.match(header, /href="\/#events"/);
   assert.doesNotMatch(header, /<span>Home<\/span>/);
-  assert.match(home, /<Header\/>/);
+  assert.doesNotMatch(home, /<Header\/>/);
+  assert.match(home, /className="hero-brand"/);
   assert.match(home, /className="home-page-shortcuts"/);
   assert.doesNotMatch(home, /View All Events/);
   assert.ok(home.indexOf('className="hero"') < home.indexOf('className="home-page-shortcuts"'));
@@ -39,9 +40,15 @@ test('homepage hero rotates ordered images at a consistent display size', async 
   assert.match(home, /<HeroImageSlideshow\/>/);
   assert.match(slideshow, /const imageDuration = 8_000/);
   assert.match(slideshow, /backgroundImage: `url\("\$\{frames\[frameIndex\]\}"\)`/);
+  assert.match(slideshow, /const zoomIn = \(frameIndex \+ roundIndex\) % 2 === 0/);
+  assert.match(slideshow, /if \(nextFrameIndex === 0\) setRoundIndex/);
   assert.match(css, /background-size: cover/);
   assert.match(css, /rgba\(248, 189, 24, \.34\)/);
-  assert.match(css, /height: clamp\(340px, 32vw, 440px\)/);
+  assert.match(css, /height: clamp\(300px, 26vw, 360px\)/);
+  assert.match(css, /hero-image-crossfade-in 1\.2s/);
+  assert.match(css, /hero-image-crossfade-out 1\.2s/);
+  assert.match(css, /hero-image-zoom-in 8s/);
+  assert.match(css, /hero-image-zoom-out 8s/);
   const shortcutsStyles = css.match(/\.home-page-shortcuts\s*\{([^}]*)\}/)?.[1];
   assert.ok(shortcutsStyles);
   assert.doesNotMatch(shortcutsStyles, /border/);
@@ -49,6 +56,11 @@ test('homepage hero rotates ordered images at a consistent display size', async 
   for (let index = 1; index <= 6; index += 1) {
     assert.match(slideshow, new RegExp(`hero-event-${index}\\.png`));
   }
+});
+
+test('empty event messaging is only rendered when there are no published events', async () => {
+  const home = await file('app/page.tsx');
+  assert.match(home, /filtered\.length > 0 \?[\s\S]*: events\.length === 0 \? <div className="empty-events"/);
 });
 
 test('the My Tickets page hosts the continuous advert and preserves its contacts', async () => {

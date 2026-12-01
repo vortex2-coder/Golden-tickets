@@ -2,7 +2,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { CalendarDays, Mail, Ticket } from 'lucide-react';
-import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import EventSearch from '@/components/EventSearch';
 import HeroImageSlideshow from '@/components/HeroImageSlideshow';
@@ -29,9 +28,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const events = await getPublishedEvents();
   const needle = q.trim().toLocaleLowerCase('en');
   const filtered = needle ? events.filter(e => [e.title, e.venue, e.city, e.description ?? ''].some(v => v.toLocaleLowerCase('en').includes(needle))) : events;
-  return <><Header/><main className="home-main">
+  return <><main className="home-main">
     <section className="hero">
       <HeroImageSlideshow/>
+      <Link href="/#events" className="hero-brand" aria-label="GoldenReward events">
+        <Image src="/images/goldenreward-logo-transparent.png" alt="" width={390} height={88} priority />
+      </Link>
       <div className="hero-copy"><h1>Your Ticket to<br/><span>Unforgettable</span> Moments</h1><p>Discover and book tickets for the best events in Kenya.</p></div>
     </section>
     <nav className="home-page-shortcuts" aria-label="Page shortcuts">
@@ -52,7 +54,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </Link>
           <div className="event-info"><h3>{event.title}</h3><p>◷ {new Intl.DateTimeFormat('en-KE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' }).format(new Date(event.starts_at))}</p><p>⌖ {event.venue}{event.city ? `, ${event.city}` : ''}</p><div className="event-card-bottom"><span>View ticket options</span><Link className="gold-button small" href={`/events/${encodeURIComponent(event.slug)}`}>View Event →</Link></div></div>
         </article>;
-      })}</div> : <div className="empty-events"><div className="empty-ticket">✦</div><h3>{needle ? 'No matching events found' : 'No events published yet'}</h3><p>{needle ? 'Try another event name, venue or location.' : 'New events will appear here as soon as they are published.'}</p>{needle && <Link href="/#events" className="text-link">Clear search</Link>}</div>}
+      })}</div> : events.length === 0 ? <div className="empty-events"><div className="empty-ticket"><Image src="/images/goldenreward-mark-clean.png" alt="GoldenReward ticket logo" width={122} height={84} className="empty-ticket-logo" /></div><h3>No events published yet</h3><p>New events will appear here as soon as they are published.</p>{needle && <Link href="/#events" className="text-link">Clear search</Link>}</div> : null}
     </section>
   </main><Footer/></>;
 }

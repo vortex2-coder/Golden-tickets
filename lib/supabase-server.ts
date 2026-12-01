@@ -1,3 +1,4 @@
+import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 
 export function getSupabaseAdmin() {
@@ -9,4 +10,10 @@ export function getSupabaseAdmin() {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { 'X-Client-Info': 'goldenreward-customer-portal' } },
   });
+}
+
+export function getSupabaseAdminOrThrow() {
+  const client = getSupabaseAdmin();
+  if (!client) throw new Error('Supabase server credentials are not configured.');
+  return client;
 }

@@ -20,8 +20,9 @@ body > main {
 .home-main > .hero {
   flex: 0 0 auto;
   isolation: isolate;
-  height: clamp(340px, 32vw, 440px);
+  height: clamp(300px, 26vw, 360px);
   border-bottom: 0;
+  align-items: flex-end;
 }
 
 .hero-background {
@@ -32,7 +33,30 @@ body > main {
   background-color: #050505;
   background-size: cover;
   background-position: center 48%;
-  animation: hero-image-fade 0.55s ease both;
+}
+
+.hero-background-current.hero-background-zoom-in {
+  animation: hero-image-fade 0.55s ease both, hero-image-zoom-in 8s ease-in-out both;
+  transform-origin: center;
+}
+
+.hero-background-current.hero-background-zoom-out {
+  animation: hero-image-fade 0.55s ease both, hero-image-zoom-out 8s ease-in-out both;
+  transform-origin: center;
+}
+
+.hero-background-enter.hero-background-zoom-in {
+  animation: hero-image-crossfade-in 1.2s ease-in-out both, hero-image-zoom-in 8s ease-in-out both;
+  transform-origin: center;
+}
+
+.hero-background-enter.hero-background-zoom-out {
+  animation: hero-image-crossfade-in 1.2s ease-in-out both, hero-image-zoom-out 8s ease-in-out both;
+  transform-origin: center;
+}
+
+.hero-background-exit {
+  animation: hero-image-crossfade-out 1.2s ease-in-out both;
 }
 
 .hero-background::after {
@@ -227,6 +251,26 @@ body > main {
   to { opacity: 1; }
 }
 
+@keyframes hero-image-zoom-in {
+  from { transform: scale(1); }
+  to { transform: scale(1.035); }
+}
+
+@keyframes hero-image-zoom-out {
+  from { transform: scale(1.035); }
+  to { transform: scale(1); }
+}
+
+@keyframes hero-image-crossfade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hero-image-crossfade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 @keyframes hero-advert-message {
   0% { opacity: 0; transform: translateY(9px); }
   12% { opacity: 1; transform: translateY(0); }
@@ -246,6 +290,27 @@ body > main {
 .home-main > .hero .hero-copy {
   z-index: 2;
   width: min(78%, 900px);
+  margin-bottom: 24px;
+  transform: translateY(20px);
+}
+
+.home-main > .hero .hero-copy > p {
+  margin-bottom: 0;
+}
+
+.home-main > .hero .hero-brand {
+  position: absolute;
+  z-index: 3;
+  top: clamp(12px, 2vw, 24px);
+  left: clamp(20px, 4.2vw, 66px);
+  display: block;
+  width: clamp(245px, 25vw, 390px);
+}
+
+.home-main > .hero .hero-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .events-section .section-heading {
@@ -266,6 +331,20 @@ body > main {
 .home-main .empty-events {
   flex: 1 0 210px;
   border: 0;
+}
+
+.empty-ticket-logo {
+  display: block;
+  width: 80px;
+  height: auto;
+}
+
+.home-main .empty-events .empty-ticket {
+  width: 88px;
+  height: 66px;
+  border: 0;
+  border-radius: 0;
+  font-size: 0;
 }
 
 .site-footer {
@@ -391,15 +470,24 @@ footer.site-footer .footer-bottom span {
 @media (max-width: 700px) {
   .home-main > .hero {
     height: auto;
-    min-height: 350px;
+    min-height: 320px;
     align-items: center;
     flex-direction: column;
+    justify-content: flex-end;
     padding: 20px 0;
   }
 
   .home-main > .hero .hero-copy {
     width: 100%;
     padding: 24px 18px;
+    margin-bottom: 0;
+    transform: none;
+  }
+
+  .home-main > .hero .hero-brand {
+    top: 12px;
+    left: 16px;
+    width: min(235px, calc(100vw - 32px));
   }
 
   .hero-background {
@@ -493,7 +581,7 @@ footer.site-footer .footer-bottom span {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-background,
+  .hero-background.hero-background,
   .event-advert-scene {
     animation: none;
   }

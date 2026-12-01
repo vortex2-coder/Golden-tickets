@@ -12,10 +12,16 @@ const frames = [
 ];
 
 const imageDuration = 8_000;
+const transitionDuration = 1_200;
 
 export default function HeroImageSlideshow() {
   const [frameIndex, setFrameIndex] = useState(0);
+  const [roundIndex, setRoundIndex] = useState(0);
+  const [previousFrameIndex, setPreviousFrameIndex] = useState<number | null>(null);
+  const [previousZoomIn, setPreviousZoomIn] = useState(false);
+  const [hasTransitioned, setHasTransitioned] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
+  const zoomIn = (frameIndex + roundIndex) % 2 === 0;
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,16 +43,39 @@ export default function HeroImageSlideshow() {
     if (reducedMotion !== false) return;
 
     const timeout = window.setTimeout(() => {
-      setFrameIndex((index) => (index + 1) % frames.length);
+      setPreviousFrameIndex(frameIndex);
+      setPreviousZoomIn(zoomIn);
+      setHasTransitioned(true);
+      const nextFrameIndex = (frameIndex + 1) % frames.length;
+      setFrameIndex(nextFrameIndex);
+      if (nextFrameIndex === 0) setRoundIndex((index) => index + 1);
     }, imageDuration);
 
     return () => window.clearTimeout(timeout);
-  }, [frameIndex, reducedMotion]);
+  }, [frameIndex, reducedMotion, roundIndex, zoomIn]);
 
-  return <div
-    key={frameIndex}
-    className="hero-background"
-    aria-hidden="true"
-    style={{ backgroundImage: `url("${frames[frameIndex]}")` }}
-  />;
+  useEffect(() => {
+    if (previousFrameIndex === null) return;
+
+    const timeout = window.setTimeout(() => setPreviousFrameIndex(null), transitionDuration);
+    return () => window.clearTimeout(timeout);
+  }, [previousFrameIndex]);
+
+  return <>
+    {previousFrameIndex !== null && <div
+      key={`previous-${previousFrameIndex}`}
+      className="hero-background hero-background-exit"
+      aria-hidden="true"
+      style={{
+        backgroundImage: `url("${frames[previousFrameIndex]}")`,
+        transform: previousZoomIn ? "scale(1.035)" : "scale(1)",
+      }}
+    />}
+    <div
+      key={`current-${frameIndex}`}
+      className={`hero-background ${hasTransitioned ? "hero-background-enter" : "hero-background-current"} hero-background-zoom-${zoomIn ? "in" : "out"}`}
+      aria-hidden="true"
+      style={{ backgroundImage: `url("${frames[frameIndex]}")` }}
+    />
+  </>;
 }
