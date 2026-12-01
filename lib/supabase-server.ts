@@ -11,9 +11,3 @@ export function getSupabaseAdmin() {
     global: { headers: { 'X-Client-Info': 'goldenreward-customer-portal' } },
   });
 }
-
-export function getSupabaseAdminOrThrow() {
-  const client = getSupabaseAdmin();
-  if (!client) throw new Error('Supabase server credentials are not configured.');
-  return client;
-}

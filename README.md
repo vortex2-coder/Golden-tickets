@@ -1,6 +1,6 @@
 # GoldenReward Customer Portal
 
-A Next.js + TypeScript GoldenReward customer portal with an integrated, permission-scoped Super Admin portal, based on the supplied black-and-gold homepage reference. It does **not** create an organiser portal or include demo events.
+A Next.js + TypeScript GoldenReward customer portal based on the supplied black-and-gold homepage reference. It does **not** include an organiser portal or demo events.
 
 ## Included
 
@@ -12,8 +12,6 @@ A Next.js + TypeScript GoldenReward customer portal with an integrated, permissi
 - My Tickets entry UI. Eligibility endpoint checks for a server-recorded `paid` order. Account activation intentionally remains disabled until the verified-purchase Supabase Auth flow is completed.
 - Contact details supplied by the owner: `goldenreword000@gmail.com`, `+254 702 975 065`, and WhatsApp `+254702975065`.
 - Supabase schema with row-level security starter policies and no seeded/demo events.
-- Integrated `/admin/login` and `/admin` routes with role-scoped navigation, event workflows, organiser controls, customer purchase history, financial review, notifications, administrator provisioning, and audited permission overrides.
-- Two review-only Supabase migrations that extend canonical `events`, `orders`, `order_items`, `ticket_types`, and `tickets` instead of creating parallel business tables.
 - Basic automated security-contract tests.
 
 ## Hero images and organiser advert
@@ -42,19 +40,8 @@ Open `http://localhost:3000`.
 1. Create a Supabase project.
 2. Open the SQL Editor and run `supabase/schema.sql`.
 3. Add the project URL and anon key to `.env.local`.
-4. Add the service-role key to `.env.local` for server-side published-event reads, purchase eligibility, and administrator invitations. **Never expose or commit this key.**
-5. Add event records and ticket categories through a trusted admin workflow. No event records are included by default.
-
-### Super Admin setup
-
-The administrator portal uses the same Supabase project and public URL/anon key. Keep `SUPABASE_SERVICE_ROLE_KEY` server-side; it is used only by the invitation action and the existing server helper.
-
-1. Run `supabase/schema.sql` in a development project first.
-2. Review and test `supabase/migrations/20261201113000_superadmin_core.sql` and `supabase/migrations/20261201113100_superadmin_workflows.sql` against a disposable database before applying them anywhere shared. The migrations have **not** been applied by this integration.
-3. Create and confirm the owner’s Auth user privately, then use the owner-controlled SQL editor to bootstrap the first Super Admin with `supabase/bootstrap_super_admin.example.sql` after replacing its placeholders. The app does not expose public Super Admin creation.
-4. Configure the environment values in `.env.local` and open `/admin/login`. Do not add a real `.env` file to Git.
-
-Event assignment, status changes, organiser suspension/deactivation, payout decisions, administrator invitations, and permission changes are guarded by database functions and audit writes. Payout settlement and live balance controls remain disabled until a trusted payment-provider verifier exists. Commission summaries use paid canonical orders; no commission rate is assumed or seeded.
+4. Add the service-role key to `.env.local` for server-side published-event reads and purchase eligibility. **Never expose or commit this key.**
+5. Add event records and ticket categories through a trusted, owner-controlled process. No event records are included by default.
 
 Example environment file:
 
@@ -95,7 +82,7 @@ This is a tested customer-portal foundation, not a production-ready payment and 
 ## Security notes
 
 - No payment secrets or real credentials are included.
-- `SUPABASE_SERVICE_ROLE_KEY` must remain server-side.
+- `SUPABASE_SERVICE_ROLE_KEY` must remain server-side and is used only for customer-facing server operations.
 - Client requests cannot mark orders paid or issue tickets.
 - Database row-level security is enabled in the supplied schema.
 - The SQL schema intentionally does not provide browser insert/update rights for orders or ticket issuance.
