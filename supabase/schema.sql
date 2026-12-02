@@ -125,7 +125,10 @@ where e.published = true and tt.sales_open = true;
 
 grant select on public.events_public, public.ticket_types_public to anon, authenticated;
 grant select on public.events, public.ticket_types to anon, authenticated;
-grant select on public.tickets, public.customer_notifications to authenticated;
+revoke all on public.tickets from anon, authenticated;
+grant select (id, order_id, order_item_id, ticket_type_id, ticket_status, checked_in_at, created_at)
+  on public.tickets to authenticated;
+grant select on public.customer_notifications to authenticated;
 
 -- IMPORTANT:
 -- 1. Keep SUPABASE_SERVICE_ROLE_KEY server-side only.
